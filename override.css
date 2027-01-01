@@ -661,16 +661,17 @@ hr {
   margin-inline-start: auto;
 }
 
-/* Application links should behave like a compact directory, not
- * oversized centered promotional cards. Retain real OAuth2 icons.
- */
+/* Separate neighboring applications only. Keep the upstream empty state. */
+#main > main.container-lg > hr:has(+ .row .oauth2-img) {
+  display: none;
+}
+
 #main > main.container-lg > .row:has(.oauth2-img) {
   display: flex;
   flex-direction: column;
   gap: 0;
-  margin: 0;
+  margin: var(--archaic-space-sm) 0 0;
   max-width: 68ch;
-  border-top: 1px solid var(--archaic-rule);
 }
 
 #main > main.container-lg > .row:has(.oauth2-img) > .col-md-3 {
@@ -689,7 +690,10 @@ hr {
   text-align: start !important;
   background: transparent;
   border: 0;
-  border-bottom: 1px solid var(--archaic-rule);
+}
+
+#main > main.container-lg > .row:has(.oauth2-img) > .col-md-3 + .col-md-3 {
+  border-top: 1px solid var(--archaic-rule);
 }
 
 #main .card.text-center:has(.oauth2-img) > a {
@@ -728,7 +732,6 @@ hr {
 
 #main .card.text-center:has(.oauth2-img):is(:hover, :focus-within) {
   background: var(--archaic-tint);
-  border-color: var(--archaic-rule);
 }
 
 /* Dense administration: let field and row content carry the emphasis. */

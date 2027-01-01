@@ -106,7 +106,7 @@ test("login fits at 200% root text size", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
 
-test("application directory uses unboxed rows with one separator", async ({ page }) => {
+test("application directory separates only adjacent entries", async ({ page }) => {
   await signIn(page);
   const directory = page.locator("#main > main.container-lg > .row:has(.oauth2-img)");
   await expect(directory).toHaveCSS("flex-direction", "column");
@@ -114,8 +114,22 @@ test("application directory uses unboxed rows with one separator", async ({ page
   await expect(row).toBeVisible();
   await expect(row).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(row).toHaveCSS("border-top-width", "0px");
-  await expect(row).toHaveCSS("border-bottom-width", "1px");
+  await expect(row).toHaveCSS("border-bottom-width", "0px");
   await expect(page.getByText("Theme Demo Application")).toBeVisible();
+  await expect(page.locator("#main > main.container-lg > hr")).toBeHidden();
+  await expect(directory).toHaveCSS("border-top-width", "0px");
+  const entries = directory.locator(":scope > .col-md-3");
+  await expect(entries.first()).toHaveCSS("border-top-width", "0px");
+
+  // Exercise a second row without provisioning another OAuth client.
+  await entries.first().evaluate(entry => {
+    const next = entry.cloneNode(true) as HTMLElement;
+    next.querySelector("img")!.id = "second-app";
+    next.querySelector("label")!.htmlFor = "second-app";
+    entry.after(next);
+  });
+  await expect(entries.nth(1)).toHaveCSS("border-top", /1px solid/);
+  await expect(entries.last()).toHaveCSS("border-bottom-width", "0px");
 });
 
 test("account page has no horizontal document overflow", async ({ page }, info) => {

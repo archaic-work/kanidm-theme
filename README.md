@@ -83,6 +83,17 @@ override. These remain deliberate integration limits, not reasons to
 change authentication markup or hide essential controls. New interface
 icons must use Lucide; product logos are not interface icons.
 
+## Application directory
+
+The directory shows each linked application's display name and OAuth2 image.
+Only adjacent entries have a separator. Kanidm supplies a fallback icon
+when the client has no image. Administrators can set a client logo with
+`kanidm system oauth2 set-image <client-name> <file-path>`.
+
+The [Kanidm 1.12.4 template](https://github.com/kanidm/kanidm/blob/v1.12.4/server/core/templates/apps_partial.html)
+provides one image slot per client and no description or separate screenshot.
+Keep application metadata in the identity provider or an application catalog.
+
 ## CI screenshots
 
 GitHub Actions runs on push, pull request, Monday morning UTC, and manual dispatch. The workflow creates an isolated Kanidm container (with the actual `override.css` mounted), configures certificates, seeds synthetic identities and an OAuth2 app, and captures screenshots using four Chromium projects:

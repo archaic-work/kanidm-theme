@@ -1123,21 +1123,22 @@ hr {
     min-width: 0;
     max-width: 100%;
     flex-direction: row !important;
-    flex-wrap: nowrap;
+    /* Keep the active destination visible even with wider mono labels. */
+    flex-wrap: wrap !important;
     gap: 0.25rem;
-    overflow-x: auto;
-    scrollbar-width: thin;
     padding-block: 0.35rem;
   }
 
   .side-menu > li {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    min-width: 0;
   }
 
   .side-menu-item,
   .list-group.side-menu .list-group-item {
-    white-space: nowrap;
-    padding: 0.55rem 0.7rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: 0.55rem 0.45rem;
     font-size: var(--detail-size);
     border-inline-start: 0;
     border-bottom: 3px solid transparent;

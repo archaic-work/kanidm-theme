@@ -128,6 +128,21 @@ test("account page has no horizontal document overflow", async ({ page }, info) 
   expect(overflow, info.project.name + " should not overflow viewport").toBeLessThanOrEqual(2);
 });
 
+test("account navigation keeps the last destination visible at 320px", async ({ page }) => {
+  await signIn(page);
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto("/ui/radius");
+  const menu = page.locator(".side-menu").first();
+  await expect(menu.getByText("RADIUS", { exact: true })).toBeVisible();
+  const geometry = await menu.evaluate(el => ({
+    overflow: el.scrollWidth - el.clientWidth,
+    right: el.getBoundingClientRect().right,
+    viewport: document.documentElement.clientWidth,
+  }));
+  expect(geometry.overflow).toBeLessThanOrEqual(1);
+  expect(geometry.right).toBeLessThanOrEqual(geometry.viewport);
+});
+
 test("credentials has no stacked rules at the top", async ({ page }) => {
   await signIn(page);
   await page.goto("/ui/update_credentials");

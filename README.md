@@ -86,8 +86,9 @@ icons must use Lucide; product logos are not interface icons.
 
 The directory pairs each bold application name with a 3rem OAuth2 logo.
 Entries flow in two columns from 48rem and one column on smaller screens.
-Spacing separates links without borders. Kanidm supplies a fallback icon
-when the client has no image. Administrators can set a client logo with
+Thin rules separate rows within each column. Hover or keyboard focus restores
+the logo's color and underlines the name in blue. A neutral four-square mark
+replaces Kanidm's default image. Administrators can set a client logo with
 `kanidm system oauth2 set-image <client-name> <file-path>`.
 
 The [Kanidm 1.12.4 template](https://github.com/kanidm/kanidm/blob/v1.12.4/server/core/templates/apps_partial.html)
@@ -96,17 +97,20 @@ Keep application metadata in the identity provider or an application catalog.
 
 ## CI screenshots
 
-GitHub Actions runs on push, pull request, Monday morning UTC, and manual dispatch. The workflow creates an isolated Kanidm container (with the actual `override.css` mounted), configures certificates, seeds synthetic identities and eight OAuth2 apps, and captures screenshots using four Chromium projects:
+GitHub Actions runs on push, pull request, Monday morning UTC, and manual dispatch. The workflow creates an isolated Kanidm container (with the actual `override.css` mounted), configures certificates, seeds synthetic identities and 20 OAuth2 apps, and captures screenshots using four Chromium projects:
 
 - Desktop (1440 × 900), light mode
 - Desktop (1440 × 900), dark mode
 - Pixel 7, light mode
 - Pixel 7, dark mode
 
-Check `applications.png` in each profile. The fixture uploads distinct SVG
-illustrations from `ci/logos/` using Kanidm's OAuth2 image API. These sample
-logos and reserved `.example.test` destinations exist only in the CI fixture.
-The deployed stylesheet contains no per-application data.
+Compare `applications.png` in all profiles with `applications-hover.png` on
+desktop (Glow · Preview). The fixture uses the product name for production
+and `Product · Variant` for other entries. It uploads family logos from
+`ci/logos/` to 18 clients and leaves Kubernetes · Troubleshooting and
+noforge · Git without an image to exercise the placeholder. The sample names,
+logos and reserved `.example.test` destinations are confined to the fixture.
+The theme preserves Kanidm's display names and order.
 
 Download the artifact named `kanidm-visuals-<run-id>` on the workflow run page. Extract it, open `index.html` for the gallery, or attach the ZIP to a ChatGPT conversation for visual review. The ZIP contains screenshots, `manifest.json`, the Playwright report, and any test diffs/traces.
 

@@ -58,20 +58,35 @@ cli group add-members idm_ui_enable_experimental_features "$admin" -D "$admin"
 
 # Keep the client images and destinations local to this disposable fixture.
 seed_app() {
-  local id="$1" label="$2"
+  local id="$1" label="$2" logo="${3:-}"
   cli system oauth2 create "$id" "$label" "https://$id.example.test" -D "$admin"
-  cli system oauth2 set-image "$id" "/logos/$id.svg" -D "$admin"
+  if [[ -n "$logo" ]]; then
+    cli system oauth2 set-image "$id" "/logos/$logo.svg" -D "$admin"
+  fi
   cli system oauth2 update-scope-map "$id" theme_apps openid -D "$admin"
 }
 
-seed_app ada Ada
-seed_app changefold Changefold
-seed_app glow Glow
-seed_app grafana Grafana
-seed_app nextcloud Nextcloud
-seed_app paperless Paperless-ngx
-seed_app walter Walter
-seed_app woerk wörk
+# Product · Variant. Leave the image unset for the two fallback cases.
+seed_app walter Walter walter
+seed_app kubernetes "Kubernetes · Troubleshooting"
+seed_app woerk wörk woerk
+seed_app changefold-operator "Changefold · Operator" changefold
+seed_app ada Ada ada
+seed_app grafana Grafana grafana
+seed_app changefold-agent "Changefold · Agent" changefold
+seed_app noforge "noforge · Git"
+seed_app changefold-cli "Changefold · CLI" changefold
+seed_app capsnitch-synthetic "Capsnitch · Synthetic Preview" capsnitch
+seed_app capsnitch-ada "Capsnitch · Ada" capsnitch
+seed_app capsnitch-platform "Capsnitch · Platform Tools" capsnitch
+seed_app capsnitch-capsnitch "Capsnitch · Capsnitch" capsnitch
+seed_app capsnitch-woerk "Capsnitch · w-rk" capsnitch
+seed_app capsnitch-changefold "Capsnitch · Changefold" capsnitch
+seed_app woerk-preview "wörk · Preview" woerk
+seed_app glow Glow glow
+seed_app glow-preview "Glow · Preview" glow
+seed_app glow-chatgpt "Glow · ChatGPT" glow
+seed_app walter-preview "Walter · Preview" walter
 
 user_password="$(recover_password theme_user)"
 if [[ -n "${GITHUB_ENV:-}" ]]; then
@@ -88,4 +103,4 @@ else
   echo "For local Playwright: source .local/credentials.env"
 fi
 
-echo "Seeded theme_user, theme_apps, eight OAuth2 applications with logos, and the admin fixture"
+echo "Seeded theme_user, theme_apps, 20 OAuth2 applications (18 custom images, 2 fallbacks), and the admin fixture"

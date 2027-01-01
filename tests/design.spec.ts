@@ -106,29 +106,31 @@ test("login fits at 200% root text size", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
 
-test("application directory reflows without dividers or overflow", async ({ page }) => {
+test("application directory separates rows in each column without overflow", async ({ page }) => {
   await signIn(page);
   const directory = page.locator("#main > main.container-lg > .row:has(.oauth2-img)");
   await expect(page.locator("#main > main.container-lg > hr")).toBeHidden();
   const entries = directory.locator(":scope > .col-md-3");
   const cards = entries.locator(".card");
-  await expect(cards).toHaveCount(8);
+  await expect(cards).toHaveCount(20);
   await expect(cards.first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(cards.first().locator("label")).toHaveCSS("font-weight", "700");
   await expect(cards.first().locator("img")).toHaveCSS("width", "48px");
   await expect(cards.first().locator("img")).toHaveCSS("height", "48px");
-  for (const element of [directory, entries.nth(1), cards.first()]) {
+  for (const element of [directory, cards.first()]) {
     await expect(element).toHaveCSS("border-top-width", "0px");
     await expect(element).toHaveCSS("border-bottom-width", "0px");
   }
 
   for (const width of [page.viewportSize()!.width, 320]) {
     await page.setViewportSize({ width, height: 800 });
+    const columns = width >= 768 ? 2 : 1;
+    const borders = await entries.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).borderTopWidth));
+    expect(borders).toEqual(Array.from({ length: 20 }, (_, i) => i < columns ? "0px" : "1px"));
     const boxes = await cards.evaluateAll(nodes => nodes.map(node => {
       const { x, y, right } = node.getBoundingClientRect();
       return { x, y, right, overflow: node.scrollWidth - node.clientWidth };
     }));
-    const columns = width >= 768 ? 2 : 1;
     expect(new Set(boxes.map(box => box.x)).size).toBe(columns);
     for (const [index, box] of boxes.entries()) {
       expect(box.right).toBeLessThanOrEqual(width);

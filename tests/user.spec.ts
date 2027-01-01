@@ -13,6 +13,12 @@ test("application launcher", async ({ page }, info) => {
   })));
   expect(new Set(paths).size).toBe(8);
   for (const path of paths) expect(path).toMatch(/^\/ui\/images\/oauth2\//);
+  // The login click may leave the pointer over an app after navigation.
+  await page.mouse.move(0, 0);
+  const cards = page.locator(".card:has(.oauth2-img)");
+  await expect.poll(() => cards.evaluateAll(nodes =>
+    nodes.every(node => getComputedStyle(node).backgroundColor === "rgba(0, 0, 0, 0)"),
+  )).toBe(true);
   await capture(page, info, "applications");
 });
 

@@ -734,7 +734,7 @@ hr {
   }
 }
 
-#main .card.text-center:has(.oauth2-img):focus-within {
+#main .card.text-center:has(.oauth2-img):has(> a:focus-visible) {
   background: var(--archaic-tint);
 }
 

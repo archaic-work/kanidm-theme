@@ -3,7 +3,16 @@ import { capture, signIn } from "./helpers";
 
 test("application launcher", async ({ page }, info) => {
   await signIn(page);
-  await expect(page.getByText("Theme Demo Application")).toBeVisible();
+  const logos = page.locator("img.oauth2-img");
+  await expect(logos).toHaveCount(8);
+  // Wait for the real Kanidm images before capturing the launcher.
+  const paths = await logos.evaluateAll(images => Promise.all(images.map(async node => {
+    const image = node as HTMLImageElement;
+    await image.decode();
+    return new URL(image.currentSrc).pathname;
+  })));
+  expect(new Set(paths).size).toBe(8);
+  for (const path of paths) expect(path).toMatch(/^\/ui\/images\/oauth2\//);
   await capture(page, info, "applications");
 });
 

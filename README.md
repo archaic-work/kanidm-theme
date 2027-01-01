@@ -54,8 +54,7 @@ blue primary actions. Local DejaVu Sans Mono with a monospace fallback
 covers prose, controls, tables and technical identifiers. Regular and bold
 type distinguish content and headings. A 2px rule marks major boundaries
 and a 1px rule separates credential sections.
-Application links form a compact
-single-column directory rather than a card grid. The existing Bouncer mark,
+The existing Bouncer mark,
 field-action alignment, and scrollable admin tables are preserved.
 
 `assets/archaic-theme.css` is the unmodified canonical stylesheet from the
@@ -85,8 +84,9 @@ icons must use Lucide; product logos are not interface icons.
 
 ## Application directory
 
-The directory shows each linked application's display name and OAuth2 image.
-Only adjacent entries have a separator. Kanidm supplies a fallback icon
+The directory pairs each bold application name with a 3rem OAuth2 logo.
+Entries flow in two columns from 48rem and one column on smaller screens.
+Spacing separates links without borders. Kanidm supplies a fallback icon
 when the client has no image. Administrators can set a client logo with
 `kanidm system oauth2 set-image <client-name> <file-path>`.
 
@@ -96,12 +96,17 @@ Keep application metadata in the identity provider or an application catalog.
 
 ## CI screenshots
 
-GitHub Actions runs on push, pull request, Monday morning UTC, and manual dispatch. The workflow creates an isolated Kanidm container (with the actual `override.css` mounted), configures certificates, seeds synthetic identities and an OAuth2 app, and captures screenshots using four Chromium projects:
+GitHub Actions runs on push, pull request, Monday morning UTC, and manual dispatch. The workflow creates an isolated Kanidm container (with the actual `override.css` mounted), configures certificates, seeds synthetic identities and eight OAuth2 apps, and captures screenshots using four Chromium projects:
 
 - Desktop (1440 × 900), light mode
 - Desktop (1440 × 900), dark mode
 - Pixel 7, light mode
 - Pixel 7, dark mode
+
+Check `applications.png` in each profile. The fixture uploads distinct SVG
+illustrations from `ci/logos/` using Kanidm's OAuth2 image API. These sample
+logos and reserved `.example.test` destinations exist only in the CI fixture.
+The deployed stylesheet contains no per-application data.
 
 Download the artifact named `kanidm-visuals-<run-id>` on the workflow run page. Extract it, open `index.html` for the gallery, or attach the ZIP to a ChatGPT conversation for visual review. The ZIP contains screenshots, `manifest.json`, the Playwright report, and any test diffs/traces.
 

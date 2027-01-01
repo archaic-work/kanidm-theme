@@ -106,30 +106,38 @@ test("login fits at 200% root text size", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
 
-test("application directory separates only adjacent entries", async ({ page }) => {
+test("application directory reflows without dividers or overflow", async ({ page }) => {
   await signIn(page);
   const directory = page.locator("#main > main.container-lg > .row:has(.oauth2-img)");
-  await expect(directory).toHaveCSS("flex-direction", "column");
-  const row = directory.locator(".card:has(.oauth2-img)").first();
-  await expect(row).toBeVisible();
-  await expect(row).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(row).toHaveCSS("border-top-width", "0px");
-  await expect(row).toHaveCSS("border-bottom-width", "0px");
-  await expect(page.getByText("Theme Demo Application")).toBeVisible();
   await expect(page.locator("#main > main.container-lg > hr")).toBeHidden();
-  await expect(directory).toHaveCSS("border-top-width", "0px");
   const entries = directory.locator(":scope > .col-md-3");
-  await expect(entries.first()).toHaveCSS("border-top-width", "0px");
+  const cards = entries.locator(".card");
+  await expect(cards).toHaveCount(8);
+  await expect(cards.first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(cards.first().locator("label")).toHaveCSS("font-weight", "700");
+  await expect(cards.first().locator("img")).toHaveCSS("width", "48px");
+  await expect(cards.first().locator("img")).toHaveCSS("height", "48px");
+  for (const element of [directory, entries.nth(1), cards.first()]) {
+    await expect(element).toHaveCSS("border-top-width", "0px");
+    await expect(element).toHaveCSS("border-bottom-width", "0px");
+  }
 
-  // Exercise a second row without provisioning another OAuth client.
-  await entries.first().evaluate(entry => {
-    const next = entry.cloneNode(true) as HTMLElement;
-    next.querySelector("img")!.id = "second-app";
-    next.querySelector("label")!.htmlFor = "second-app";
-    entry.after(next);
-  });
-  await expect(entries.nth(1)).toHaveCSS("border-top", /1px solid/);
-  await expect(entries.last()).toHaveCSS("border-bottom-width", "0px");
+  for (const width of [page.viewportSize()!.width, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const boxes = await cards.evaluateAll(nodes => nodes.map(node => {
+      const { x, y, right } = node.getBoundingClientRect();
+      return { x, y, right, overflow: node.scrollWidth - node.clientWidth };
+    }));
+    const columns = width >= 768 ? 2 : 1;
+    expect(new Set(boxes.map(box => box.x)).size).toBe(columns);
+    for (const [index, box] of boxes.entries()) {
+      expect(box.right).toBeLessThanOrEqual(width);
+      expect(box.overflow).toBeLessThanOrEqual(1);
+      expect(box.x).toBe(boxes[index % columns].x);
+      if (index % columns) expect(box.y).toBe(boxes[index - 1].y);
+      if (index >= columns) expect(box.y).toBeGreaterThan(boxes[index - columns].y);
+    }
+  }
 });
 
 test("account page has no horizontal document overflow", async ({ page }, info) => {

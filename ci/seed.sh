@@ -17,6 +17,7 @@ cli() {
   docker run --rm --network host \
     --mount "type=volume,source=$volume,target=/data,readonly" \
     --mount "type=bind,source=$cache_dir/kanidm_tokens,target=/root/.cache/kanidm_tokens" \
+    --mount "type=bind,source=$PWD/ci/logos,target=/logos,readonly" \
     -e KANIDM_URL=https://localhost:8443 \
     -e KANIDM_CA_PATH=/data/ca.pem \
     "$image" /sbin/kanidm "$@"
@@ -55,8 +56,22 @@ cli person update theme_user --mail theme.user@example.test -D "$admin"
 cli group add-members theme_apps theme_user -D "$admin"
 cli group add-members idm_ui_enable_experimental_features "$admin" -D "$admin"
 
-cli system oauth2 create theme_demo "Theme Demo Application" https://example.com -D "$admin"
-cli system oauth2 update-scope-map theme_demo theme_apps openid -D "$admin"
+# Keep the client images and destinations local to this disposable fixture.
+seed_app() {
+  local id="$1" label="$2"
+  cli system oauth2 create "$id" "$label" "https://$id.example.test" -D "$admin"
+  cli system oauth2 set-image "$id" "/logos/$id.svg" -D "$admin"
+  cli system oauth2 update-scope-map "$id" theme_apps openid -D "$admin"
+}
+
+seed_app ada Ada
+seed_app changefold Changefold
+seed_app glow Glow
+seed_app grafana Grafana
+seed_app nextcloud Nextcloud
+seed_app paperless Paperless-ngx
+seed_app walter Walter
+seed_app woerk wörk
 
 user_password="$(recover_password theme_user)"
 if [[ -n "${GITHUB_ENV:-}" ]]; then
@@ -73,4 +88,4 @@ else
   echo "For local Playwright: source .local/credentials.env"
 fi
 
-echo "Seeded theme_user, theme_apps, one OAuth2 application, and the admin fixture"
+echo "Seeded theme_user, theme_apps, eight OAuth2 applications with logos, and the admin fixture"

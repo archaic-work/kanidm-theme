@@ -6,7 +6,7 @@ const canonical = readFileSync("assets/archaic-theme.css", "utf8");
 const root = canonical.match(/^:root \{\n([\s\S]*?)^\}/m);
 if (!root) throw new Error("Canonical :root token block missing");
 const tokens = root[1].split("\n").filter(line =>
-  /^  (?:color-scheme:|--archaic-|--font-)/.test(line),
+  /^  (?:color-scheme:|--archaic-|--font-|--(?:detail|body|axis|title)-size:|--(?:major|section)-rule:)/.test(line),
 );
 if (!tokens.length || !tokens.some(line => line.includes("--archaic-paper:"))) {
   throw new Error("Canonical Heritage tokens missing");

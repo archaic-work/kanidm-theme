@@ -2,6 +2,8 @@ import { test, expect } from "@playwright/test";
 import { signIn } from "./helpers";
 import { execFileSync } from "node:child_process";
 
+const mono = '"DejaVu Sans Mono", monospace';
+
 test("deployed tokens match canonical Heritage source", () => {
   execFileSync(process.execPath, ["ci/sync-theme.mjs", "--check"]);
 });
@@ -24,16 +26,16 @@ test("Heritage palette, typography, and square controls", async ({ page }) => {
     };
   });
   const expectedBackground = test.info().project.name.includes("dark")
-    ? "rgb(0, 0, 0)"
-    : "rgb(247, 245, 238)";
+    ? "rgb(24, 29, 27)"
+    : "rgb(250, 244, 225)";
   const expectedForeground = test.info().project.name.includes("dark")
-    ? "rgb(236, 237, 228)"
-    : "rgb(36, 41, 34)";
+    ? "rgb(209, 213, 205)"
+    : "rgb(21, 22, 16)";
   expect(theme.background).toBe(expectedBackground);
   expect(theme.foreground).toBe(expectedForeground);
   expect(theme.radius).toBe("0px");
   expect(theme.buttonRadius).toBe("0px");
-  expect(theme.font).toBe("sans-serif");
+  expect(theme.font).toBe(mono);
   expect(theme.theme).toBe(test.info().project.name.includes("dark") ? "dark" : "light");
 });
 
@@ -41,7 +43,7 @@ test("login fields and buttons retain a visible keyboard focus indicator", async
   await page.goto("/ui/login");
   const username = page.locator("#username");
   const begin = page.getByRole("button", { name: /^Begin$/ });
-  const blue = test.info().project.name.includes("dark") ? "rgb(147, 197, 223)" : "rgb(40, 91, 120)";
+  const blue = test.info().project.name.includes("dark") ? "rgb(137, 183, 206)" : "rgb(40, 91, 120)";
   // Traverse with real keyboard events, not scripted focus.
   for (let i = 0; i < 20; i++) {
     await page.keyboard.press("Tab");
@@ -69,9 +71,9 @@ test("explicit Heritage theme overrides system and restores it when removed", as
   const osDark = test.info().project.name.includes("dark");
   const username = page.locator("#username");
   const body = page.locator("body");
-  const paper = (dark: boolean) => dark ? "rgb(0, 0, 0)" : "rgb(247, 245, 238)";
-  const border = (dark: boolean) => dark ? "rgb(137, 155, 145)" : "rgb(93, 98, 89)";
-  const blue = (dark: boolean) => dark ? "rgb(147, 197, 223)" : "rgb(40, 91, 120)";
+  const paper = (dark: boolean) => dark ? "rgb(24, 29, 27)" : "rgb(250, 244, 225)";
+  const border = (dark: boolean) => dark ? "rgb(120, 139, 129)" : "rgb(92, 89, 77)";
+  const blue = (dark: boolean) => dark ? "rgb(137, 183, 206)" : "rgb(40, 91, 120)";
 
   // Kanidm autofocuses the username on load. Check both control states
   // deliberately, rather than expecting the idle border on a focused field.
@@ -152,8 +154,8 @@ test("credentials has no stacked rules at the top", async ({ page }) => {
 
 test("Bouncer branding follows heading colors and hides the upstream footer", async ({ page }) => {
   const headingColor = test.info().project.name.includes("dark")
-    ? "rgb(236, 237, 228)"
-    : "rgb(36, 41, 34)";
+    ? "rgb(209, 213, 205)"
+    : "rgb(21, 22, 16)";
 
   await page.goto("/ui/login");
   await expect(page.locator("#main.form-signin > h3")).toHaveText("archaic.work");
@@ -193,21 +195,21 @@ test("Bouncer branding follows heading colors and hides the upstream footer", as
 
 test("Heritage type roles, title separator and primary Save semantics", async ({ page }) => {
   const dark = test.info().project.name.includes("dark");
-  const primaryColor = dark ? "rgb(147, 197, 223)" : "rgb(40, 91, 120)";
-  const disabledColor = dark ? "rgb(16, 21, 18)" : "rgb(237, 240, 235)";
+  const primaryColor = dark ? "rgb(137, 183, 206)" : "rgb(40, 91, 120)";
+  const disabledColor = dark ? "rgb(34, 41, 37)" : "rgb(238, 232, 215)";
 
   await page.goto("/ui/login");
   const loginRule = await page.locator("#main.form-signin").evaluate((el) => ({
     top: getComputedStyle(el).borderTopWidth,
     bottom: getComputedStyle(el.querySelector("h3")!).borderBottomWidth,
   }));
-  expect(loginRule).toEqual({ top: "0px", bottom: "3px" });
+  expect(loginRule).toEqual({ top: "0px", bottom: "2px" });
 
   await page.goto("/ui/reset");
   const resetRule = await page.locator("#cred-reset-form center h3").evaluate(
     (el) => getComputedStyle(el).borderBottomWidth,
   );
-  expect(resetRule).toBe("3px");
+  expect(resetRule).toBe("2px");
 
   await signIn(page);
   await page.goto("/ui/update_credentials");
@@ -216,13 +218,15 @@ test("Heritage type roles, title separator and primary Save semantics", async ({
     headingFamily: getComputedStyle(document.querySelector("#settings-window h2")!).fontFamily,
     proseFamily: getComputedStyle(document.querySelector(".form-cred-reset-body > div > p")!).fontFamily,
     explanatoryFamily: getComputedStyle(document.querySelector("#credentialUpdateStatusForm p")!).fontFamily,
+    actionWeight: getComputedStyle(document.querySelector("#cred-update-commit-bar button")!).fontWeight,
     actionFamily: getComputedStyle(document.querySelector("#cred-update-commit-bar button")!).fontFamily,
   }));
-  expect(typography.heading).toBe("500");
-  expect(typography.headingFamily).toBe("sans-serif");
-  expect(typography.proseFamily).toBe("sans-serif");
-  expect(typography.explanatoryFamily).toBe("sans-serif");
-  expect(typography.actionFamily).toBe("sans-serif");
+  expect(typography.heading).toBe("700");
+  expect(typography.headingFamily).toBe(mono);
+  expect(typography.proseFamily).toBe(mono);
+  expect(typography.explanatoryFamily).toBe(mono);
+  expect(typography.actionWeight).toBe("400");
+  expect(typography.actionFamily).toBe(mono);
 
   // Kanidm names this action btn-success, but its role is primary rather than
   // successful status. Check both enabled and disabled theme tokens.
@@ -255,6 +259,7 @@ test("admin overview row actions remain reachable at 320px", async ({ page }) =>
     await expect(menuIcons.first()).toBeHidden();
     const table = page.locator(`#settings-window table:has(> tbody${rows})`);
     await expect(table).toBeVisible();
+    await expect(table).toHaveCSS("font-family", mono);
     await expect(table.locator("tbody tr button").first()).toBeVisible();
     const hierarchy = await page.locator('#settings-window > nav[aria-label="breadcrumb"]').evaluate((nav) => ({
       title: Number.parseFloat(getComputedStyle(nav.querySelector('[aria-current="page"]')!).fontSize),
@@ -262,7 +267,7 @@ test("admin overview row actions remain reachable at 320px", async ({ page }) =>
       rule: getComputedStyle(nav).borderBottomWidth,
     }));
     expect(hierarchy.title).toBeGreaterThan(hierarchy.section);
-    expect(hierarchy.rule).toBe("3px");
+    expect(hierarchy.rule).toBe("2px");
 
     const geometry = await table.evaluate((element) => {
       const panel = element.closest("#settings-window")! as HTMLElement;
